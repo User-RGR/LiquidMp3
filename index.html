@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LiquidMP3 — YouTube MP3 Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & LIGHT/DARK THEME VARIABLES (iOS 27 Liquid Glass)
+       ===================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+
+      /* Dark Theme (Default) */
+      --bg-base: #060714;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #150e36 0%, #060714 55%, #041326 100%);
+      --orb-1: rgba(124, 58, 237, 0.55);   /* Deep Purple */
+      --orb-2: rgba(37, 99, 235, 0.5);     /* Electric Blue */
+      --orb-3: rgba(6, 182, 212, 0.42);    /* Cyan */
+      --orb-4: rgba(168, 85, 247, 0.3);
+
+      --text-primary: #f5f7ff;
+      --text-secondary: rgba(226, 232, 255, 0.72);
+      --text-muted: rgba(203, 213, 245, 0.5);
+
+      --glass-bg: rgba(20, 22, 48, 0.42);
+      --glass-bg-elevated: rgba(26, 29, 62, 0.54);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-strong: rgba(255, 255, 255, 0.28);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+      --dock-bg: rgba(18, 20, 44, 0.58);
+      --dock-pill: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(147, 197, 253, 0.14));
+      --dock-pill-border: rgba(255, 255, 255, 0.34);
+      --dock-pill-shadow: 0 8px 24px rgba(56, 189, 248, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+
+      --input-bg: rgba(8, 10, 24, 0.52);
+      --input-border: rgba(255, 255, 255, 0.14);
+      --input-focus: rgba(96, 165, 250, 0.65);
+
+      --accent-grad: linear-gradient(135deg, #7c3aed 0%, #2563eb 52%, #06b6d4 100%);
+      --accent-glow: rgba(56, 189, 248, 0.38);
+      --success-grad: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --error-border: rgba(248, 113, 113, 0.38);
+      --error-text: #fecaca;
+
+      --info-bg: rgba(56, 189, 248, 0.12);
+      --info-border: rgba(125, 211, 252, 0.32);
+      --info-text: #bae6fd;
+
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eef2ff;
+      --bg-gradient: radial-gradient(circle at 20% 0%, #e0e7ff 0%, #f1f5f9 52%, #e0f2fe 100%);
+      --orb-1: rgba(139, 92, 246, 0.42);
+      --orb-2: rgba(59, 130, 246, 0.38);
+      --orb-3: rgba(6, 182, 212, 0.36);
+      --orb-4: rgba(192, 132, 252, 0.28);
+
+      --text-primary: #0f172a;
+      --text-secondary: rgba(15, 23, 42, 0.72);
+      --text-muted: rgba(51, 65, 85, 0.6);
+
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-strong: rgba(255, 255, 255, 0.95);
+      --glass-highlight: rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 20px 50px rgba(30, 41, 59, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(148, 163, 184, 0.18);
+
+      --dock-bg: rgba(255, 255, 255, 0.62);
+      --dock-pill: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(219, 234, 254, 0.8));
+      --dock-pill-border: rgba(255, 255, 255, 1);
+      --dock-pill-shadow: 0 8px 22px rgba(37, 99, 235, 0.16), inset 0 1px 1px rgba(255, 255, 255, 1);
+
+      --input-bg: rgba(255, 255, 255, 0.65);
+      --input-border: rgba(148, 163, 184, 0.35);
+      --input-focus: rgba(37, 99, 235, 0.55);
+
+      --error-bg: rgba(254, 226, 226, 0.8);
+      --error-border: rgba(239, 68, 68, 0.35);
+      --error-text: #991b1b;
+
+      --info-bg: rgba(224, 242, 254, 0.85);
+      --info-border: rgba(14, 165, 233, 0.35);
+      --info-text: #075985;
+    }
+
+    /* =====================================================================
+       2. RESET & AMBIENT LIQUID ORBS
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.5s var(--smooth), color 0.35s var(--smooth);
+    }
+
+    body {
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+      will-change: transform;
+      animation: floatOrb 22s infinite ease-in-out;
+    }
+
+    .orb-1 {
+      width: min(56vw, 520px);
+      height: min(56vw, 520px);
+      background: var(--orb-1);
+      top: -12%;
+      left: -10%;
+      animation-duration: 20s;
+    }
+
+    .orb-2 {
+      width: min(52vw, 480px);
+      height: min(52vw, 480px);
+      background: var(--orb-2);
+      bottom: -10%;
+      right: -8%;
+      animation-duration: 26s;
+      animation-direction: reverse;
+    }
+
+    .orb-3 {
+      width: min(44vw, 400px);
+      height: min(44vw, 400px);
+      background: var(--orb-3);
+      top: 40%;
+      left: 52%;
+      animation-duration: 30s;
+    }
+
+    .orb-4 {
+      width: min(34vw, 320px);
+      height: min(34vw, 320px);
+      background: var(--orb-4);
+      bottom: 18%;
+      left: 8%;
+      animation-duration: 24s;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      25% { transform: translate3d(42px, -36px, 0) scale(1.08); }
+      50% { transform: translate3d(-24px, 48px, 0) scale(0.94); }
+      75% { transform: translate3d(32px, 24px, 0) scale(1.05); }
+    }
+
+    /* =====================================================================
+       3. LIQUID GLASS SURFACE UTILITY
+       ===================================================================== */
+    .glass-surface {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      transition: background 0.4s var(--smooth), border-color 0.4s var(--smooth), box-shadow 0.4s var(--smooth), transform 0.45s var(--spring);
+    }
+
+    /* Subtle top specular sheen overlay */
+    .glass-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.05) 32%,
+        transparent 60%,
+        rgba(125, 211, 252, 0.06) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-surface > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       4. HEADER & THEME TOGGLE
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1040px;
+      padding: 0.65rem 1rem 0.65rem 1.15rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border-strong);
+      background: var(--glass-bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: transform 0.35s var(--spring), background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       5. ANIMATED iOS 27 LIQUID GLASS BUTTONS + RIPPLE
+       ===================================================================== */
+    .liquid-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.92rem 1.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.45s var(--spring), box-shadow 0.35s var(--smooth), filter 0.3s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .liquid-btn-primary {
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow:
+        0 12px 30px var(--accent-glow),
+        inset 0 1px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .liquid-btn-success {
+      background: var(--success-grad);
+      color: #ffffff;
+      box-shadow:
+        0 12px 28px rgba(16, 185, 129, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .liquid-btn-glass {
+      background: var(--glass-bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--glass-border-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16), inset 0 1px 1px var(--glass-highlight);
+    }
+
+    /* Specular light sweep animation */
+    .liquid-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      transition: left 0.7s var(--smooth);
+      pointer-events: none;
+    }
+
+    .liquid-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.07);
+    }
+
+    .liquid-btn:hover:not(:disabled)::after {
+      left: 145%;
+    }
+
+    .liquid-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .liquid-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Dynamic JS ripple circle */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      animation: rippleAnim 0.65s ease-out forwards;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       6. MAIN STAGE & SMOOTH VIEW TRANSITIONS
+       ===================================================================== */
+    .main-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 8.5rem;
+    }
+
+    .view-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: viewEnter 0.55s var(--smooth) forwards;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* =====================================================================
+       7. HOME SECTION
+       ===================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.25rem;
+      align-items: center;
+      min-height: calc(100dvh - 240px);
+    }
+
+    .liquid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      margin-bottom: 1.25rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 12px #22d3ee;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 5vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.15rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    [data-theme="light"] .gradient-text {
+      background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 50%, #0891b2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.06rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    /* Minimal Visual Preview Card */
+    .preview-card {
+      padding: 1.6rem;
+      border-radius: 30px;
+      animation: cardFloat 7s infinite ease-in-out;
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .preview-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preview-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--glass-border-strong);
+    }
+
+    .preview-art {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .art-disc {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: var(--accent-grad);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 12px 26px var(--accent-glow);
+    }
+
+    .art-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .line-title {
+      height: 14px;
+      width: 82%;
+      border-radius: 999px;
+      background: var(--text-primary);
+      opacity: 0.82;
+    }
+
+    .line-sub {
+      height: 10px;
+      width: 52%;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      height: 44px;
+      padding: 0 0.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .waveform span {
+      flex: 1;
+      border-radius: 999px;
+      background: linear-gradient(to top, #7c3aed, #22d3ee);
+      animation: wavePulse 1.6s infinite ease-in-out;
+    }
+
+    .waveform span:nth-child(1) { height: 35%; animation-delay: 0.0s; }
+    .waveform span:nth-child(2) { height: 68%; animation-delay: 0.15s; }
+    .waveform span:nth-child(3) { height: 48%; animation-delay: 0.3s; }
+    .waveform span:nth-child(4) { height: 92%; animation-delay: 0.1s; }
+    .waveform span:nth-child(5) { height: 60%; animation-delay: 0.25s; }
+    .waveform span:nth-child(6) { height: 85%; animation-delay: 0.4s; }
+    .waveform span:nth-child(7) { height: 50%; animation-delay: 0.2s; }
+    .waveform span:nth-child(8) { height: 76%; animation-delay: 0.35s; }
+    .waveform span:nth-child(9) { height: 42%; animation-delay: 0.05s; }
+    .waveform span:nth-child(10) { height: 64%; animation-delay: 0.28s; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.72; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       8. DOWNLOAD SECTION
+       ===================================================================== */
+    .section-header {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .download-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.75rem;
+      border-radius: 30px;
+    }
+
+    .download-form {
+      display: flex;
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 1.05rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .glass-input {
+      width: 100%;
+      height: 100%;
+      min-height: 54px;
+      padding: 0.9rem 1.15rem 0.9rem 2.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .glass-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.4px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 1.15rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 16px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.error {
+      display: block;
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .status-banner.info {
+      display: block;
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .result-card {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1.4rem;
+      border-radius: 24px;
+      animation: viewEnter 0.45s var(--smooth) forwards;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .result-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border-strong);
+      flex-shrink: 0;
+    }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+      margin-bottom: 0.45rem;
+    }
+
+    .format-pill {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    [data-theme="light"] .format-pill {
+      color: #0369a1;
+      background: rgba(14, 165, 233, 0.14);
+    }
+
+    audio.glass-audio {
+      width: 100%;
+      height: 44px;
+      margin-bottom: 1.15rem;
+      border-radius: 14px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .result-actions .liquid-btn {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    /* =====================================================================
+       9. ABOUT US CARDS GRID
+       ===================================================================== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .about-card {
+      padding: 1.6rem;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: transform 0.45s var(--spring), border-color 0.35s ease;
+    }
+
+    .about-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--glass-border-strong);
+    }
+
+    .about-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 10px 22px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .about-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .about-card p {
+      font-size: 0.91rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       10. FLOATING iOS 27 LIQUID GLASS BOTTOM DOCK (Slide Bar)
+       ===================================================================== */
+    .dock-wrapper {
+      position: fixed;
+      left: 50%;
+      bottom: max(1.1rem, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      width: auto;
+      max-width: calc(100vw - 1.5rem);
+    }
+
+    .liquid-dock {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 0.4rem;
+      border-radius: 999px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.36),
+        inset 0 1px 1px var(--glass-highlight);
+    }
+
+    /* Animated sliding pill indicator */
+    .dock-slider {
+      position: absolute;
+      top: 0.4rem;
+      left: 0.4rem;
+      height: calc(100% - 0.8rem);
+      border-radius: 999px;
+      background: var(--dock-pill);
+      border: 1px solid var(--dock-pill-border);
+      box-shadow: var(--dock-pill-shadow);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.52s var(--spring), width 0.52s var(--spring);
+    }
+
+    .dock-item {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+      padding: 0.72rem 1.35rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.3s ease, transform 0.35s var(--spring);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dock-item:hover {
+      color: var(--text-primary);
+    }
+
+    .dock-item:active {
+      transform: scale(0.93);
+    }
+
+    .dock-item.active {
+      color: var(--text-primary);
+    }
+
+    .dock-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       11. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        text-align: center;
+      }
+
+      .hero-subtitle {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .about-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .main-stage {
+        padding-top: 1rem;
+        padding-bottom: 7.5rem;
+      }
+
+      .download-shell {
+        padding: 1.25rem;
+        border-radius: 24px;
+      }
+
+      .download-form {
+        flex-direction: column;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dock-item {
+        padding: 0.7rem 1rem;
+        font-size: 0.82rem;
+      }
+
+      .result-meta {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating liquid orbs -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Top Glass Header -->
+  <header class="site-header">
+    <div class="header-inner glass-surface">
+      <div class="brand" data-nav="home" role="button" tabindex="0">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </div>
+        <span>LiquidMP3</span>
+      </div>
+
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Stage -->
+  <main class="main-stage">
+    <!-- ==================== HOME SECTION ==================== -->
+    <section id="view-home" class="view-panel active" aria-labelledby="home-heading">
+      <div class="hero-grid">
+        <div>
+          <div class="liquid-badge glass-surface">
+            <span class="pulse-dot"></span>
+            <span>Created By Rehan</span>
+          </div>
+
+          <h1 id="home-heading" class="hero-title">
+            YouTube to <span class="gradient-text">Plain MP3</span> in One Fluid Tap.
+          </h1>
+
+          <p class="hero-subtitle">
+            Drop any YouTube link or song title, preview the audio right inside the glass player, and download the clean MP3 file directly—zero conversions, zero clutter, zero storage.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="liquid-btn liquid-btn-primary ripple-target" data-nav="download">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Start Downloading</span>
+            </button>
+
+            <button type="button" class="liquid-btn liquid-btn-glass ripple-target" data-nav="about">
+              <span>Explore Features</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimal Visual Preview Card -->
+        <div class="preview-card glass-surface" aria-hidden="true">
+          <div class="preview-top">
+            <div class="preview-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="format-pill">MP3 Stream</span>
+          </div>
+
+          <div class="preview-art">
+            <div class="art-disc">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <div class="art-lines">
+              <div class="line-title"></div>
+              <div class="line-sub"></div>
+            </div>
+          </div>
+
+          <div class="waveform">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="preview-footer">
+            <span>Direct Extraction</span>
+            <span>Ready • MP3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DOWNLOAD SECTION ==================== -->
+    <section id="view-download" class="view-panel" aria-labelledby="download-heading">
+      <div class="section-header">
+        <h2 id="download-heading">Direct MP3 <span class="gradient-text">Downloader</span></h2>
+        <p>Paste a YouTube URL or enter a song name to fetch, preview, and save the plain MP3 file.</p>
+      </div>
+
+      <div class="download-shell glass-surface">
+        <form id="downloadForm" class="download-form" novalidate>
+          <div class="input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="videoInput"
+              class="glass-input"
+              type="text"
+              placeholder="https://youtu.be/... or song name"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <button id="getMp3Btn" type="submit" class="liquid-btn liquid-btn-primary ripple-target">
+            <span class="spinner" id="fetchSpinner"></span>
+            <span id="fetchBtnText">Get MP3</span>
+          </button>
+        </form>
+
+        <div id="statusBanner" class="status-banner" role="alert"></div>
+
+        <div id="resultCard" class="result-card glass-surface">
+          <div class="result-meta">
+            <img
+              id="resultThumb"
+              class="result-thumb"
+              src="https://placehold.co/160x160/1e1b4b/e0e7ff?text=MP3"
+              alt="Track thumbnail"
+              onerror="this.src='https://placehold.co/160x160/1e1b4b/e0e7ff?text=MP3'"
+            />
+            <div>
+              <div id="resultTitle" class="result-title">Unknown Title</div>
+              <span class="format-pill">Plain MP3 Audio</span>
+            </div>
+          </div>
+
+          <audio id="audioPreview" class="glass-audio" controls preload="metadata"></audio>
+
+          <div class="result-actions">
+            <button id="directDownloadBtn" type="button" class="liquid-btn liquid-btn-success ripple-target">
+              <span class="spinner" id="dlSpinner"></span>
+              <span id="dlBtnText">Download MP3</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABOUT US SECTION ==================== -->
+    <section id="view-about" class="view-panel" aria-labelledby="about-heading">
+      <div class="section-header">
+        <h2 id="about-heading">About <span class="gradient-text">LiquidMP3</span></h2>
+        <p>Everything this lightweight YouTube MP3 downloader is built for—and why it stays fast and clean.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <h3>What Is This Site?</h3>
+          <p>LiquidMP3 is a focused single-page web app that turns any YouTube URL or search query into a streamable, downloadable MP3 file without installing extra software.</p>
+        </article>
+
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <h3>Direct MP3 Extraction</h3>
+          <p>Connects directly to the audio extraction endpoint, retrieves the track title and thumbnail, previews playback in-browser, and initiates a direct MP3 download.</p>
+        </article>
+
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <h3>No Conversions or Bloat</h3>
+          <p>No Opus/FFmpeg transcoding pipelines, no WhatsApp bot captions, and no unnecessary popups—just the plain MP3 file you asked for.</p>
+        </article>
+
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>Built for Speed &amp; Privacy</h3>
+          <p>Runs with zero localStorage, zero cookies, and zero download history tracking. Every request lives purely in the current session and clears on refresh.</p>
+        </article>
+
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+          </div>
+          <h3>Cross-Device Ready</h3>
+          <p>Designed mobile-first with fluid grids, generous touch targets, and a native-feeling floating dock that adapts seamlessly across phones, tablets, and desktops.</p>
+        </article>
+
+        <article class="about-card glass-surface">
+          <div class="about-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path>
+            </svg>
+          </div>
+          <h3>iOS 27 Liquid Glass</h3>
+          <p>Crafted with pure CSS frosted translucency, specular sheen highlights, spring-animated buttons, and adaptive Light/Dark ambient orbs.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating iOS 27 Liquid Glass Bottom Dock -->
+  <nav class="dock-wrapper" aria-label="Primary Navigation">
+    <div class="liquid-dock" id="liquidDock">
+      <div class="dock-slider" id="dockSlider" aria-hidden="true"></div>
+
+      <button type="button" class="dock-item active" data-tab="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button type="button" class="dock-item" data-tab="download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download</span>
+      </button>
+
+      <button type="button" class="dock-item" data-tab="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>About Us</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      // ===================================================================
+      // 1. LIGHT / DARK THEME TOGGLE (No localStorage)
+      // ===================================================================
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        const nextTheme = isDark ? 'light' : 'dark';
+        root.setAttribute('data-theme', nextTheme);
+        themeIcon.textContent = nextTheme === 'dark' ? '☀️' : '🌙';
+        themeLabel.textContent = nextTheme === 'dark' ? 'Light' : 'Dark';
+      });
+
+      // ===================================================================
+      // 2. FLOATING DOCK NAVIGATION & SLIDING ACTIVE PILL
+      // ===================================================================
+      const dock = document.getElementById('liquidDock');
+      const dockSlider = document.getElementById('dockSlider');
+      const dockItems = Array.from(dock.querySelectorAll('.dock-item'));
+      const views = {
+        home: document.getElementById('view-home'),
+        download: document.getElementById('view-download'),
+        about: document.getElementById('view-about'),
+      };
+
+      function updateSlider(activeBtn) {
+        const dockRect = dock.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        const offsetX = btnRect.left - dockRect.left - 6.4; // account for 0.4rem padding
+        dockSlider.style.width = `${btnRect.width}px`;
+        dockSlider.style.transform = `translateX(${Math.max(0, offsetX)}px)`;
+      }
+
+      function switchTab(tabName) {
+        if (!views[tabName]) return;
+
+        dockItems.forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', isActive);
+          if (isActive) {
+            btn.setAttribute('aria-current', 'page');
+            updateSlider(btn);
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        Object.entries(views).forEach(([key, panel]) => {
+          panel.classList.toggle('active', key === tabName);
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      dockItems.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Wire CTA buttons and brand logo
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        el.addEventListener('click', () => switchTab(el.dataset.nav));
+      });
+
+      window.addEventListener('resize', () => {
+        const activeBtn = dock.querySelector('.dock-item.active');
+        if (activeBtn) updateSlider(activeBtn);
+      });
+
+      // Initialize slider position once fonts/layout settle
+      requestAnimationFrame(() => {
+        const activeBtn = dock.querySelector('.dock-item.active');
+        if (activeBtn) updateSlider(activeBtn);
+      });
+
+      // ===================================================================
+      // 3. LIQUID BUTTON RIPPLE EFFECT
+      // ===================================================================
+      document.querySelectorAll('.ripple-target').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+          btn.appendChild(ripple);
+          ripple.addEventListener('animationend', () => ripple.remove());
+        });
+      });
+
+      // ===================================================================
+      // 4. YOUTUBE MP3 DOWNLOADER (Exact API & Clean Blob/Fallback Download)
+      // ===================================================================
+      const form = document.getElementById('downloadForm');
+      const videoInput = document.getElementById('videoInput');
+      const getMp3Btn = document.getElementById('getMp3Btn');
+      const fetchSpinner = document.getElementById('fetchSpinner');
+      const fetchBtnText = document.getElementById('fetchBtnText');
+
+      const statusBanner = document.getElementById('statusBanner');
+      const resultCard = document.getElementById('resultCard');
+      const resultThumb = document.getElementById('resultThumb');
+      const resultTitle = document.getElementById('resultTitle');
+      const audioPreview = document.getElementById('audioPreview');
+
+      const directDownloadBtn = document.getElementById('directDownloadBtn');
+      const dlSpinner = document.getElementById('dlSpinner');
+      const dlBtnText = document.getElementById('dlBtnText');
+
+      let currentTrack = { dlUrl: '', title: 'Unknown Title' };
+
+      function showStatus(message, type = 'error') {
+        statusBanner.textContent = message;
+        statusBanner.className = `status-banner ${type}`;
+      }
+
+      function clearStatus() {
+        statusBanner.textContent = '';
+        statusBanner.className = 'status-banner';
+      }
+
+      function setFetching(loading) {
+        getMp3Btn.disabled = loading;
+        fetchSpinner.style.display = loading ? 'inline-block' : 'none';
+        fetchBtnText.textContent = loading ? 'Fetching...' : 'Get MP3';
+      }
+
+      function setDownloading(loading) {
+        directDownloadBtn.disabled = loading;
+        dlSpinner.style.display = loading ? 'inline-block' : 'none';
+        dlBtnText.textContent = loading ? 'Preparing MP3...' : 'Download MP3';
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearStatus();
+
+        const videoUrl = videoInput.value.trim();
+        if (!videoUrl) {
+          showStatus('Please enter a YouTube URL or song name.', 'error');
+          return;
+        }
+
+        setFetching(true);
+        resultCard.style.display = 'none';
+
+        try {
+          const apiUrl = `https://www.movanest.xyz/v2/ytdl2?input=${encodeURIComponent(videoUrl)}&format=audio`;
+          const res = await fetch(apiUrl);
+          if (!res.ok) {
+            throw new Error(`Request failed with HTTP ${res.status}`);
+          }
+
+          const json = await res.json();
+
+          if (!json?.status || !json?.results?.success || !json?.results?.recommended?.dlurl) {
+            throw new Error('API did not return a valid download link.');
+          }
+
+          const dlUrl = json.results.recommended.dlurl;
+          const title = json.results.title || 'Unknown Title';
+          const thumb = json.results.thumb || '';
+
+          currentTrack = { dlUrl, title };
+
+          resultThumb.src = thumb || 'https://placehold.co/160x160/1e1b4b/e0e7ff?text=MP3';
+          resultTitle.textContent = title;
+          audioPreview.src = dlUrl;
+          resultCard.style.display = 'block';
+        } catch (err) {
+          showStatus(`Unable to fetch MP3: ${err.message || 'Check your link or browser CORS settings.'}`, 'error');
+        } finally {
+          setFetching(false);
+        }
+      });
+
+      // Attempt direct blob download first; fall back cleanly if CORS blocks binary reads
+      directDownloadBtn.addEventListener('click', async () => {
+        if (!currentTrack.dlUrl) return;
+        clearStatus();
+        setDownloading(true);
+
+        const safeFileName = `${currentTrack.title.replace(/[\\/:*?"<>|]/g, '_')}.mp3`;
+
+        try {
+          const response = await fetch(currentTrack.dlUrl);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = safeFileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          showStatus(`Direct download started: ${safeFileName}`, 'info');
+        } catch {
+          // Graceful fallback when remote MP3 CDN blocks cross-origin blob reads
+          const fallbackLink = document.createElement('a');
+          fallbackLink.href = currentTrack.dlUrl;
+          fallbackLink.target = '_blank';
+          fallbackLink.rel = 'noopener noreferrer';
+          fallbackLink.download = safeFileName;
+          document.body.appendChild(fallbackLink);
+          fallbackLink.click();
+          fallbackLink.remove();
+
+          showStatus('Direct blob download was blocked by CORS—opened the MP3 link in a new tab instead.', 'info');
+        } finally {
+          setDownloading(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
