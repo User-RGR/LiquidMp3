@@ -662,11 +662,12 @@
       display: flex;
       gap: 0.75rem;
       align-items: stretch;
+      flex-wrap: wrap;
     }
 
     .input-wrap {
       position: relative;
-      flex: 1;
+      flex: 1 1 280px;
     }
 
     .input-wrap svg {
@@ -691,6 +692,38 @@
       font-size: 0.95rem;
       outline: none;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .glass-select {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.65rem 1rem;
+      border-radius: 16px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .glass-select option {
+      background: #0d1026;
+      color: #f5f7ff;
+    }
+
+    [data-theme="light"] .glass-select option {
+      background: #ffffff;
+      color: #0f172a;
     }
 
     .glass-input::placeholder {
@@ -1030,7 +1063,7 @@
         <div>
           <div class="liquid-badge glass-surface">
             <span class="pulse-dot"></span>
-            <span>Created By Rehan</span>
+            <span>iOS 27 Liquid Glass Experience</span>
           </div>
 
           <h1 id="home-heading" class="hero-title">
@@ -1111,7 +1144,7 @@
               id="videoInput"
               class="glass-input"
               type="text"
-              placeholder="https://youtu.be/... or song name"
+              placeholder="https://www.youtube.com/watch?v=dB2GMQYTXGU"
               autocomplete="off"
               required
             />
@@ -1119,8 +1152,24 @@
 
           <button id="getMp3Btn" type="submit" class="liquid-btn liquid-btn-primary ripple-target">
             <span class="spinner" id="fetchSpinner"></span>
-            <span id="fetchBtnText">Get MP3</span>
+            <span id="fetchBtnText">Lookup MP3</span>
           </button>
+
+          <div class="options-row">
+            <label class="sr-only" for="formatSelect">Format (fo)</label>
+            <select id="formatSelect" class="glass-select" aria-label="Format fo">
+              <option value="1" selected>Format (fo): 1 — Audio / MP3</option>
+              <option value="0">Format (fo): 0 — Auto / Default</option>
+              <option value="2">Format (fo): 2 — Video / Media</option>
+            </select>
+
+            <label class="sr-only" for="qualitySelect">Quality (qu)</label>
+            <select id="qualitySelect" class="glass-select" aria-label="Quality qu">
+              <option value="144" selected>Quality (qu): 144 (API Default)</option>
+              <option value="128">Quality (qu): 128 kbps</option>
+              <option value="320">Quality (qu): 320 kbps</option>
+            </select>
+          </div>
         </form>
 
         <div id="statusBanner" class="status-banner" role="alert"></div>
@@ -1136,7 +1185,7 @@
             />
             <div>
               <div id="resultTitle" class="result-title">Unknown Title</div>
-              <span class="format-pill">Plain MP3 Audio</span>
+              <span id="resultMetaBadge" class="format-pill">Plain MP3 Audio</span>
             </div>
           </div>
 
@@ -1361,8 +1410,16 @@
       // ===================================================================
       // 4. YOUTUBE MP3 DOWNLOADER (Exact API & Clean Blob/Fallback Download)
       // ===================================================================
+      // 4. YOUTUBE MP3 DOWNLOADER (asitha.top API + Blob/Fallback Download)
+      // ===================================================================
+      const API_BASE_URL = 'https://back.asitha.top/api';
+      const ENDPOINT = '/ytapi';
+      const API_KEY = '747a3f21cbb000c9a13529145d1913341a873911dbc5e5c935b2a252a750e1f0';
+
       const form = document.getElementById('downloadForm');
       const videoInput = document.getElementById('videoInput');
+      const formatSelect = document.getElementById('formatSelect');
+      const qualitySelect = document.getElementById('qualitySelect');
       const getMp3Btn = document.getElementById('getMp3Btn');
       const fetchSpinner = document.getElementById('fetchSpinner');
       const fetchBtnText = document.getElementById('fetchBtnText');
@@ -1371,6 +1428,7 @@
       const resultCard = document.getElementById('resultCard');
       const resultThumb = document.getElementById('resultThumb');
       const resultTitle = document.getElementById('resultTitle');
+      const resultMetaBadge = document.getElementById('resultMetaBadge');
       const audioPreview = document.getElementById('audioPreview');
 
       const directDownloadBtn = document.getElementById('directDownloadBtn');
@@ -1392,7 +1450,7 @@
       function setFetching(loading) {
         getMp3Btn.disabled = loading;
         fetchSpinner.style.display = loading ? 'inline-block' : 'none';
-        fetchBtnText.textContent = loading ? 'Fetching...' : 'Get MP3';
+        fetchBtnText.textContent = loading ? 'Looking up...' : 'Lookup MP3';
       }
 
       function setDownloading(loading) {
@@ -1401,13 +1459,117 @@
         dlBtnText.textContent = loading ? 'Preparing MP3...' : 'Download MP3';
       }
 
+      function buildApiUrl(videoUrl, fo, qu, includeApiKeyQuery = false) {
+        const params = new URLSearchParams({
+          url: videoUrl,
+          fo: String(fo),
+          qu: String(qu),
+        });
+        if (includeApiKeyQuery) {
+          params.set('apiKey', API_KEY);
+        }
+        return `${API_BASE_URL}${ENDPOINT}?${params.toString()}`;
+      }
+
+      function parseYtApiResponse(payload) {
+        const data = payload?.data || payload?.result || payload?.results || payload || {};
+        const nested = data?.recommended || data?.audio || data?.download || {};
+
+        const dlUrl =
+          data?.dlurl ||
+          data?.downloadUrl ||
+          data?.download_url ||
+          data?.url ||
+          nested?.dlurl ||
+          nested?.url ||
+          (Array.isArray(data?.formats) ? data.formats[0]?.url : '') ||
+          '';
+
+        const title =
+          data?.title ||
+          nested?.title ||
+          payload?.title ||
+          'Unknown Title';
+
+        const thumb =
+          data?.thumb ||
+          data?.thumbnail ||
+          data?.cover ||
+          nested?.thumb ||
+          '';
+
+        const duration =
+          data?.duration ||
+          data?.timestamp ||
+          data?.length ||
+          '';
+
+        return { dlUrl, title, thumb, duration };
+      }
+
+      async function requestYtApi(videoUrl, fo, qu) {
+        const headerUrl = buildApiUrl(videoUrl, fo, qu, false);
+
+        try {
+          const res = await fetch(headerUrl, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${API_KEY}`,
+              Accept: 'application/json',
+            },
+          });
+
+          const text = await res.text();
+          let json = null;
+          try {
+            json = JSON.parse(text);
+          } catch {
+            if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 140)}`);
+          }
+
+          if (!res.ok) {
+            const apiMsg = json?.message || json?.error || `HTTP ${res.status}`;
+            // Fallback to query-param auth if header auth is rejected (401/403)
+            if (res.status === 401 || res.status === 403) {
+              const fallbackRes = await fetch(buildApiUrl(videoUrl, fo, qu, true));
+              if (!fallbackRes.ok) {
+                throw new Error(`Auth failed (${res.status}) and apiKey fallback returned HTTP ${fallbackRes.status}`);
+              }
+              return await fallbackRes.json();
+            }
+            throw new Error(apiMsg);
+          }
+
+          return json;
+        } catch (err) {
+          // If network/CORS blocks the Bearer preflight or header request, try apiKey query fallback once
+          if (err instanceof TypeError) {
+            try {
+              const fallbackRes = await fetch(buildApiUrl(videoUrl, fo, qu, true));
+              if (!fallbackRes.ok) {
+                throw new Error(`CORS/Network error on Bearer request; fallback HTTP ${fallbackRes.status}`);
+              }
+              return await fallbackRes.json();
+            } catch (fallbackErr) {
+              throw new Error(
+                `CORS or Network error calling back.asitha.top (${fallbackErr.message || 'Failed to fetch'}). If testing from GitHub Pages/mobile, the API server may need Access-Control-Allow-Origin or a server-side proxy.`
+              );
+            }
+          }
+          throw err;
+        }
+      }
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearStatus();
 
         const videoUrl = videoInput.value.trim();
+        const fo = formatSelect.value;
+        const qu = qualitySelect.value;
+
         if (!videoUrl) {
-          showStatus('Please enter a YouTube URL or song name.', 'error');
+          showStatus('Please enter a YouTube URL.', 'error');
           return;
         }
 
@@ -1415,30 +1577,25 @@
         resultCard.style.display = 'none';
 
         try {
-          const apiUrl = `https://www.movanest.xyz/v2/ytdl2?input=${encodeURIComponent(videoUrl)}&format=audio`;
-          const res = await fetch(apiUrl);
-          if (!res.ok) {
-            throw new Error(`Request failed with HTTP ${res.status}`);
+          const json = await requestYtApi(videoUrl, fo, qu);
+          const { dlUrl, title, thumb, duration } = parseYtApiResponse(json);
+
+          if (!dlUrl) {
+            throw new Error('API responded, but no valid download URL was found in the JSON payload.');
           }
-
-          const json = await res.json();
-
-          if (!json?.status || !json?.results?.success || !json?.results?.recommended?.dlurl) {
-            throw new Error('API did not return a valid download link.');
-          }
-
-          const dlUrl = json.results.recommended.dlurl;
-          const title = json.results.title || 'Unknown Title';
-          const thumb = json.results.thumb || '';
 
           currentTrack = { dlUrl, title };
 
           resultThumb.src = thumb || 'https://placehold.co/160x160/1e1b4b/e0e7ff?text=MP3';
           resultTitle.textContent = title;
+          resultMetaBadge.textContent = duration
+            ? `MP3 • fo=${fo} • qu=${qu} • ${duration}`
+            : `MP3 • fo=${fo} • qu=${qu}`;
           audioPreview.src = dlUrl;
           resultCard.style.display = 'block';
+          showStatus('Lookup succeeded. Preview the audio or click Download MP3.', 'info');
         } catch (err) {
-          showStatus(`Unable to fetch MP3: ${err.message || 'Check your link or browser CORS settings.'}`, 'error');
+          showStatus(`Lookup failed: ${err.message || 'Unknown error.'}`, 'error');
         } finally {
           setFetching(false);
         }
